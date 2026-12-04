@@ -8,6 +8,13 @@
 // updated_date: '2026-11-17'
 // task: AO-33
 // ---
+// [왜] 부품(BacklogClient · WorktreeManager · SessionRegistry · AgentSpawner)은 있었지만 실제로 에이전트 하나를 띄워 카드 한 장을 처리한 적이
+//   없었다(AO-33, '최소 run').
+// [동작] 입력: 대상 저장소 · 카드 ID → 처리: HEAD 가 main 이고 카드가 실행 가능(To Do · 의존 Done · 미병합 task 브랜치 없음)인지 판정 → 워크트리 → admit
+//   → 에이전트 1개 스폰 · 대기 → retire(finally) → 워크트리의 카드 상태 · AC · 커밋 수로 판정 → 출력: 성공 0(워크트리 제거) · 실패 1(보존) · 실행 불가 3
+// [확인] RunCommandTest 24개 · RunCommandDefinitionOfDoneTest 4개, 커버리지 100%. 실측: 2026-11 샌드박스 카드 SB-1 을 실제 Claude
+//   헤드리스로 처리 — 22초 · 4턴 · $0.17 · 판정 성공(커밋 2 / AC 1)(AO-33).
+// [한계] 토큰 기록 · 모델 정책 · runs.jsonl 은 아직 없다(AO-7). 에이전트는 하나뿐이고 비용 상한($1)을 argv 로 건다.
 package com.coralstay.orchestrator;
 
 import com.coralstay.orchestrator.backlog.BacklogClient;

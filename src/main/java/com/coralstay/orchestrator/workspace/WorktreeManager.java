@@ -7,6 +7,10 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 에이전트끼리 같은 작업 트리에서 파일이 섞이면 태스크 = 파일 계층이 무너진다(AO-3, decision-3, 최상위 P7).
+// [동작] 입력: 저장소 · 카드 ID → 처리: <parent>/<repo>-wt/<ID> 워크트리와 task/<ID> 브랜치를 main HEAD 에서 만들거나 지움 → 출력: 워크트리 경로
+// [확인] WorktreeManagerTest 7개 · WorktreeManagerArgsTest 1개, 커버리지 100%.
+// [한계] 미커밋 변경이 남은 워크트리는 강제로 지우지 않는다(사람이 판단). 브랜치 이름은 task/<ID> 고정이다(훅의 브랜치 확인과 맞추려고).
 package com.coralstay.orchestrator.workspace;
 
 import com.coralstay.orchestrator.backlog.BacklogClient;

@@ -7,6 +7,12 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] backlog.md 1.51.0 은 숫자 필드가 없고 직접 넣은 frontmatter 키는 다음 task edit 에서 지워져(upstream #918), 토큰 예상 · 실제치를 둘 곳이
+//   필요했다(AO-18, DRAFT-2).
+// [동작] 입력: 카드 ID · 토큰 값 → 처리: read 는 BacklogClient 파서 + Description 의 ### Token Budget 소절 파싱, 기록은 워크트리에서
+//   Description 의 그 소절만 바꿔 backlog task edit -d 로 쓰고 카드 파일을 커밋 → 출력: 카드 값 · 커밋
+// [확인] BacklogCardSourceTest 7개, 커버리지 100%.
+// [한계] Description 전체를 다시 쓰는 방식이라 같은 카드를 동시에 고치면 충돌한다 — 그래서 태스크 브랜치에서만 고친다(원칙 P7).
 package com.coralstay.orchestrator.card;
 
 import com.coralstay.orchestrator.backlog.BacklogClient.ProcessResult;

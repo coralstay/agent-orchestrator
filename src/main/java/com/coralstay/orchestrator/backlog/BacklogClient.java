@@ -7,6 +7,11 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 오케스트레이터가 카드 상태 · 의존 · AC 를 알아야 실행 가능 여부를 판정할 수 있는데, backlog.md 는 CLI 출력으로만 읽을 수 있었다(AO-2).
+// [동작] 입력: backlog task view <id> --plain 출력 → 처리: '제목 줄 + 대시 밑줄' 섹션 단위로 느슨하게 파싱하고 실행 가능 여부를 판정 → 출력: Task 값 ·
+//   isRunnable
+// [확인] BacklogClientTest 18개 · BacklogClientEdgeTest 7개, 커버리지 100%.
+// [한계] backlog 1.51.0 출력 형식에 기댄다 — 형식이 바뀌면 파싱이 깨질 수 있다. frontmatter 를 직접 읽지 않는다.
 package com.coralstay.orchestrator.backlog;
 
 import java.io.IOException;

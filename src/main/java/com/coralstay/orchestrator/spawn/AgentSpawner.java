@@ -7,6 +7,12 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-17'
 // ---
+// [왜] 헤드리스 세션에는 /clear 가 없어 컨텍스트를 지우려면 프로세스를 끝내야 하고, 부모가 먼저 죽으면 자손 프로세스가 남았다(AO-4, 최상위 P2 · P3).
+// [동작] 입력: 작업 디렉터리 · 프롬프트 · 제한 시간 → 처리: claude -p 를 --bare 없이 띄움(stdin 닫음 · 프롬프트는 argv 하나), virtual thread 로
+//   기다리고 넘으면 자손 목록을 떠 SIGTERM → 유예 → SIGKILL → 출력: 종료 코드 · 출력 · PID
+// [확인] AgentSpawnerTest 15개 · AgentSpawnerEdgeTest 9개(실행 파일 경로를 셸 스크립트로 바꿔), 커버리지 100%. 실측은 RunCommand 의 SB-1
+//   실행(AO-33).
+// [한계] --bare 는 쓰지 않는다 — 훅 · 트레일러가 함께 꺼지기 때문이다(원칙 P8). 테스트는 실제 claude 대신 셸 스크립트를 띄운다.
 package com.coralstay.orchestrator.spawn;
 
 import java.io.ByteArrayOutputStream;

@@ -7,6 +7,11 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 커버리지 100% 를 검증으로 걸었는데(AO-32) 빌드 설정이 바뀌면 게이트가 조용히 꺼질 수 있다.
+// [동작] 준비: build.gradle.kts · .claude-code-agile-hooks.json 텍스트 → 실행: JaCoCo 태스크 · 기준 · coverageCommand 를 찾음 →
+//   단언: line + branch 100% 검증이 걸려 있다
+// [확인] 이 파일 자체 — 테스트 7개. 2026-12-04 ./gradlew test 통과 · JaCoCo 100%(AO-36 Notes).
+// [한계] 설정 텍스트만 본다 — 실제 커버리지 수치는 coverageCommand 실행이 본다.
 // AO-32: JaCoCo 커버리지 빌드 설정(build.gradle.kts)과 프로젝트 설정의 coverageCommand를 검증한다.
 package com.coralstay.orchestrator.coverage;
 

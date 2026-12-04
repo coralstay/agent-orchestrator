@@ -7,6 +7,11 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 카드마다 예상 토큰 규모가 달라 항상 같은 모델을 쓰면 비용이 맞지 않았다(decision-10).
+// [동작] 입력: 카드의 예상 토큰(session 단위 in+out) · key=value 설정 파일 → 처리: model.upTo.<N> 구간을 찾아 모델을 고름 → 출력: 고른 모델과 출처
+// [확인] ModelPolicyTest 9개 · ModelPolicyValuesTest 2개, 커버리지 100%(본체 스텁 제외).
+// [한계] decision-10 은 decision-12(정책은 AllocationPolicy 자바 클래스)로 대체됐다 — 이 스텁은 DRAFT-4 가 바꾼다. 구간 기본값은 근거 없는 임시
+//   값이다(원칙 P9).
 package com.coralstay.orchestrator.policy;
 
 import java.io.IOException;

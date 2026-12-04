@@ -9,6 +9,11 @@
 # updated_date: '2026-11-17'
 # task: AO-33
 # ---
+# [왜] 실제 Claude 를 띄우는 첫 실행을 진짜 저장소에서 하면 위험해, 버려도 되는 샌드박스 저장소가 필요했다(AO-33).
+# [동작] 입력: 만들 위치 → 처리: git · backlog init 하고 To Do 카드 SB-1(AC 1개 · DoD · SOAP 계획)을 넣어 main 에 커밋 → 출력: 샌드박스 저장소
+#   경로
+# [확인] MakeSandboxScriptTest 3개(backlog CLI 가 없으면 건너뜀). 실사용: SB-1 실제 실행(AO-33).
+# [한계] backlog CLI 가 PATH 에 있어야 한다. 사용자 git 설정(서명 등)을 그대로 쓴다 — 테스트만 격리한다.
 # AO-33 AC #6: 원격 없는 throwaway 저장소를 만들고 backlog를 초기화한 뒤, 헤드리스 에이전트가 처리할 To Do 카드
 # 'hello.txt 를 만든다'(AC 1개 · DoD 1개 · SOAP 계획)를 드래프트 → 승격으로 만들어 main에 커밋한다.
 # 사용법: sh scripts/make-sandbox.sh <경로>      (예: ~/githubs-work/ao-sandbox)

@@ -7,6 +7,10 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 지원할 에이전트 제품이 늘수록 보장할 수 있는 것이 '띄우고 결과를 받는다'로 줄어, 실행부만 포트로 가르기로 했다(decision-7).
+// [동작] 입력: 실행 요청(작업 디렉터리 · 프롬프트 · 모델) → 처리: 구현(ClaudeCodeRunner)이 claude -p 를 띄우고 기다림 → 출력: 결과 값(종료 · 세션 토큰)
+// [확인] AgentRunnerTest 6개 · AgentRunnerValuesTest 4개, 커버리지 100%(ClaudeCodeRunner 스텁은 측정 제외).
+// [한계] AO-19 때 시그니처 스텁이다 — 실제 동작은 DRAFT-3 이 AgentSpawner 를 옮겨 채운다. 구현은 Claude Code 하나뿐이다.
 package com.coralstay.orchestrator.agent;
 
 import java.nio.file.Path;
