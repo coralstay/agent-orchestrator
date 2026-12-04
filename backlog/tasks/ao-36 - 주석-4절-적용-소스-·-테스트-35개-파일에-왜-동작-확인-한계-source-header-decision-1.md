@@ -1,7 +1,7 @@
 ---
-id: DRAFT-9
+id: AO-36
 title: '주석 4절 적용: 소스 · 테스트 35개 파일에 [왜] [동작] [확인] [한계] (source-header decision-1)'
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-04T03:55:00Z'
 updated_date: '2026-12-04T03:56:00Z'
