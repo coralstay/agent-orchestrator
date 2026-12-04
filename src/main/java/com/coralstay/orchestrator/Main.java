@@ -7,6 +7,11 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-17'
 // ---
+// [왜] 오케스트레이터를 단발 명령 하나(orchestrator run <taskId>)로 돌려 스폰 · 회수 · 기록을 검증할 진입점이 필요했다(AO-1, decision-2).
+// [동작] 입력: 명령줄 인자 → 처리: run <taskId> 면 현재 디렉터리를 대상으로 RunCommand 에 넘기고, 도움말 · 빈 인자 · 모르는 명령을 구분 → 출력: RunCommand
+//   의 종료 코드, 잘못된 인자는 2
+// [확인] MainTest 9개 · MainCoverageTest 6개(별도 JVM 으로 종료 코드 확인), JaCoCo 커버리지 100% 검증(AO-32).
+// [한계] 인자 파싱은 직접 구현한다(런타임 의존성 없음, 원칙 P1). 감시 루프 같은 다른 진입점은 없다(P10).
 package com.coralstay.orchestrator;
 
 import java.io.PrintStream;

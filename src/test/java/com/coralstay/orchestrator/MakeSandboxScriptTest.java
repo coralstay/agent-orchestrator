@@ -8,6 +8,11 @@
 // updated_date: '2026-11-17'
 // task: AO-33
 // ---
+// [왜] 실제 실행용 샌드박스가 잘못 만들어지면 첫 실측이 엉뚱한 이유로 실패한다(AO-33).
+// [동작] 준비: 임시 디렉터리, GIT_CONFIG_* 로 서명 · 훅을 끈 환경 → 실행: make-sandbox.sh 를 자식 프로세스로 → 단언: main 커밋 하나, SB-1 이 AC 1 ·
+//   DoD · SOAP 계획을 갖춘 To Do 카드
+// [확인] 이 파일 자체 — 테스트 3개. 2026-12-04 ./gradlew test 통과 · JaCoCo 100%(AO-36 Notes).
+// [한계] backlog CLI 가 PATH 에 없으면 건너뛴다.
 // AO-33: 실제 1회 실행에 쓸 샌드박스(git · backlog init, To Do 카드 SB-1, AC 1개)를 make-sandbox.sh가 만드는지 본다.
 package com.coralstay.orchestrator;
 

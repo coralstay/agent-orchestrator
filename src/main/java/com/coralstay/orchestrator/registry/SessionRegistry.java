@@ -7,6 +7,11 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 에이전트 프로세스를 여러 개 띄우면 살아 있는 세션 · 동시 실행 수 · 같은 카드 중복 실행을 추적할 곳이 필요했다(AO-5).
+// [동작] 입력: admit(taskId, role) → attach(프로세스) → retire → 처리: Semaphore 로 동시 실행 수를 제한하고 같은 카드의 동시 실행을 자체 잠금으로 막음,
+//   허가는 retire 에서만 반납 → 출력: 세션 · 허가
+// [확인] SessionRegistryTest 16개 · SessionRegistryArgsTest 1개, 커버리지 100%.
+// [한계] 동시 실행 상한은 실측 전까지 1이다(원칙 P9). 프로세스 하나 안의 상태라 오케스트레이터 프로세스 사이에서는 공유되지 않는다.
 package com.coralstay.orchestrator.registry;
 
 import com.coralstay.orchestrator.spawn.AgentSpawner;

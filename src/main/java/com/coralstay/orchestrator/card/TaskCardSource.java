@@ -7,6 +7,11 @@
 // created_date: '2026-11-06'
 // updated_date: '2026-11-06'
 // ---
+// [왜] 오케스트레이터 코어가 backlog.md 를 직접 알면 카드 시스템을 바꿀 수 없어, 카드 읽기 · 검증 · 토큰 기록을 포트 뒤에 뒀다(AO-17, decision-6).
+// [동작] 입력: 카드 ID · 시도 · 실제 토큰 → 처리: 카드를 읽어 Token Budget 소절을 검증하고, 상태 전이 · 소절 출력은 값 타입(Card · TokenBudget ·
+//   Tokens)이 맡음 → 출력: 카드 값 · 검증 결과 · 갱신된 소절
+// [확인] TaskCardSourceTest 13개 · CardSourceApiTest 4개 · CardValuesTest 1개, 커버리지 100%.
+// [한계] 착수(In Progress)는 포트에 없다 — 에이전트 세션이 태스크 브랜치에서 한다(decision-14).
 package com.coralstay.orchestrator.card;
 
 import java.util.List;
