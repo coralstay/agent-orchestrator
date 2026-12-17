@@ -18,8 +18,13 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.coralstay.orchestrator.Main.Command;
+import com.coralstay.orchestrator.Main.Plan;
 import com.coralstay.orchestrator.Main.UsageError;
+import com.coralstay.orchestrator.Main.Version;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -115,6 +120,88 @@ class MainTest {
 
         assertEquals(Main.EXIT_USAGE, code);
         assertTrue(err.toString(StandardCharsets.UTF_8).contains(Main.USAGE));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-V", "--version"})
+    @DisplayName("CLI-02 -V · --version은 버전을 stdout에 출력하고 exit 0")
+    void versionPrintsSemverAndExitsZero(String flag) {
+        assertInstanceOf(Version.class, Main.parse(new String[] {flag}));
+        var out = new ByteArrayOutputStream();
+        var err = new ByteArrayOutputStream();
+
+        int code = Main.run(new String[] {flag}, print(out), print(err));
+
+        assertEquals(0, code);
+        assertEquals(Main.VERSION, out.toString(StandardCharsets.UTF_8).strip());
+        assertEquals("", err.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("AE-09 plan 명령은 인자·--format·--json·--from-stdin 파싱 및 오류 분기를 정확히 처리한다")
+    void planParsingAndOutputCoverAllBranches() {
+        assertEquals(
+                new Plan(List.of("AO-1", "AO-2"), true, false),
+                Main.parse(new String[] {"plan", "--json", "AO-1", "AO-2"}));
+        assertEquals(
+                new Plan(List.of("AO-1"), false, false),
+                Main.parse(new String[] {"plan", "--format", "text", "AO-1"}));
+        assertEquals(
+                new Plan(List.of("AO-1"), true, false),
+                Main.parse(new String[] {"plan", "--format", "json", "AO-1"}));
+        assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan"}));
+        assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "--format"}));
+        assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "--format", "yaml", "AO-1"}));
+        assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "--unknown"}));
+        assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "   "}));
+
+        var jsonOut = new ByteArrayOutputStream();
+        int jsonCode = Main.run(new String[] {"plan", "--json", "AO-1", "AO-2"}, print(jsonOut), print(new ByteArrayOutputStream()));
+        assertEquals(0, jsonCode);
+        String jsonText = jsonOut.toString(StandardCharsets.UTF_8).strip();
+        assertTrue(jsonText.contains("\"schema_version\":1"));
+        assertTrue(jsonText.contains("\"tool\":\"agent-orchestrator\""));
+        assertTrue(jsonText.contains("\"id\":\"AO-1\""));
+        assertTrue(jsonText.contains("\"id\":\"AO-2\""));
+
+        var textOut = new ByteArrayOutputStream();
+        int textCode = Main.run(new String[] {"plan", "AO-1"}, print(textOut), print(new ByteArrayOutputStream()));
+        assertEquals(0, textCode);
+        assertEquals("run AO-1", textOut.toString(StandardCharsets.UTF_8).strip());
+
+        String pipeJson = "{\"schema_version\":1,\"items\":[{\"id\":\"TASK-1\"},{\"id\":\"TASK-2\"}]}";
+        var pipeOut = new ByteArrayOutputStream();
+        int pipeCode = Main.run(
+                new String[] {"plan", "--from-stdin", "--json"},
+                new ByteArrayInputStream(pipeJson.getBytes(StandardCharsets.UTF_8)),
+                print(pipeOut),
+                print(new ByteArrayOutputStream()),
+                (id, o, e) -> 0);
+        assertEquals(0, pipeCode);
+        String pipeRendered = pipeOut.toString(StandardCharsets.UTF_8);
+        assertTrue(pipeRendered.contains("\"source\":\"stdin\""));
+        assertTrue(pipeRendered.contains("\"id\":\"TASK-1\""));
+        assertTrue(pipeRendered.contains("\"id\":\"TASK-2\""));
+
+        assertEquals(List.of(), Main.parsePipeTaskIds("   "));
+        assertEquals(List.of("T-1", "T-2"), Main.parsePipeTaskIds("T-1\n\nT-2\nT-1\n"));
+        assertEquals("a\\\"b\\\\c\\nd", Main.escapeJson("a\"b\\c\nd"));
+
+        InputStream failingStream = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("broken stdin");
+            }
+        };
+        var errOut = new ByteArrayOutputStream();
+        int failCode = Main.run(
+                new String[] {"plan", "--from-stdin", "--json"},
+                failingStream,
+                print(new ByteArrayOutputStream()),
+                print(errOut),
+                (id, o, e) -> 0);
+        assertEquals(1, failCode);
+        assertTrue(errOut.toString(StandardCharsets.UTF_8).contains("broken stdin"));
     }
 
     private static PrintStream print(ByteArrayOutputStream sink) {
