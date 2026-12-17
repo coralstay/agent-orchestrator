@@ -34,6 +34,8 @@ public final class Main {
     static final String VERSION = "agent-orchestrator 1.0.0";
     static final String USAGE = "usage: orchestrator run <taskId> | plan [--json|--format text|json] [--from-stdin|<taskId>...]";
     static final int EXIT_USAGE = 2;
+    static final int EXIT_SIGPIPE = 141;
+    static final int MAX_STDIN_BYTES = 2 * 1024 * 1024;
     private static final Pattern JSON_ID_PATTERN = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"");
 
     private Main() {}
@@ -225,11 +227,11 @@ public final class Main {
                 out.println();
                 out.println("Environment:");
                 out.println("  NO_COLOR   비어 있지 않은 값 설정 시 ANSI 제어문자 출력 금지");
-                yield 0;
+                yield finishStdout(out);
             }
             case Version version -> {
                 out.println(VERSION);
-                yield 0;
+                yield finishStdout(out);
             }
             case UsageError error -> {
                 err.println(error.reason());
@@ -239,11 +241,20 @@ public final class Main {
         };
     }
 
+    static int finishStdout(PrintStream out) {
+        return out.checkError() ? EXIT_SIGPIPE : 0;
+    }
+
     private static int executePlan(Plan plan, InputStream in, PrintStream out, PrintStream err) {
         LinkedHashSet<String> resolved = new LinkedHashSet<>(plan.taskIds());
         if (plan.fromStdin()) {
             try {
-                String pipeText = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                byte[] raw = in.readNBytes(MAX_STDIN_BYTES + 1);
+                if (raw.length > MAX_STDIN_BYTES) {
+                    err.println("표준입력 크기가 상한(2 MiB)을 초과했습니다");
+                    return EXIT_USAGE;
+                }
+                String pipeText = new String(raw, StandardCharsets.UTF_8);
                 resolved.addAll(parsePipeTaskIds(pipeText));
             } catch (IOException ioError) {
                 err.println("표준입력 읽기 실패: " + ioError.getMessage());
@@ -253,12 +264,12 @@ public final class Main {
         List<String> orderedIds = List.copyOf(resolved);
         if (plan.jsonOutput()) {
             out.println(renderPlanJson(orderedIds, plan.fromStdin()));
-            return 0;
+            return finishStdout(out);
         }
         for (String taskId : orderedIds) {
             out.println("run " + taskId);
         }
-        return 0;
+        return finishStdout(out);
     }
 
     /**

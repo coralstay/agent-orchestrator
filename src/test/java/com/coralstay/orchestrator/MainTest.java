@@ -202,6 +202,25 @@ class MainTest {
                 (id, o, e) -> 0);
         assertEquals(1, failCode);
         assertTrue(errOut.toString(StandardCharsets.UTF_8).contains("broken stdin"));
+
+        byte[] oversized = new byte[Main.MAX_STDIN_BYTES + 1];
+        var capErr = new ByteArrayOutputStream();
+        int capCode = Main.run(
+                new String[] {"plan", "--from-stdin", "--json"},
+                new ByteArrayInputStream(oversized),
+                print(new ByteArrayOutputStream()),
+                print(capErr),
+                (id, o, e) -> 0);
+        assertEquals(Main.EXIT_USAGE, capCode);
+        assertTrue(capErr.toString(StandardCharsets.UTF_8).contains("2 MiB"));
+
+        PrintStream brokenOut = new PrintStream(new java.io.OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                throw new IOException("Broken pipe");
+            }
+        }, true, StandardCharsets.UTF_8);
+        assertEquals(Main.EXIT_SIGPIPE, Main.run(new String[] {"--help"}, brokenOut, print(new ByteArrayOutputStream())));
     }
 
     private static PrintStream print(ByteArrayOutputStream sink) {
