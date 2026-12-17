@@ -25,6 +25,7 @@ dependencies {
 
 application {
     mainClass = "com.coralstay.orchestrator.Main"
+    applicationDefaultJvmArgs = listOf("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
 
 tasks.test {

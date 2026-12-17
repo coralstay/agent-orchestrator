@@ -149,11 +149,41 @@ class MainTest {
         assertEquals(
                 new Plan(List.of("AO-1"), true, false),
                 Main.parse(new String[] {"plan", "--format", "json", "AO-1"}));
+        assertEquals(
+                new Plan(List.of("-dash-id"), true, false),
+                Main.parse(new String[] {"plan", "--format=json", "--", "-dash-id"}));
+        assertEquals(
+                new Plan(List.of("--not-opt"), false, false),
+                Main.parse(new String[] {"plan", "--format=text", "--", "--not-opt"}));
         assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan"}));
         assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "--format"}));
         assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "--format", "yaml", "AO-1"}));
         assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "--unknown"}));
         assertInstanceOf(UsageError.class, Main.parse(new String[] {"plan", "   "}));
+
+        var badUtf8Err = new ByteArrayOutputStream();
+        assertEquals(Main.EXIT_USAGE, Main.run(
+                new String[] {"plan", "--from-stdin", "--json"},
+                new ByteArrayInputStream(new byte[] {(byte) 0xff, (byte) 0xfe}),
+                print(new ByteArrayOutputStream()), print(badUtf8Err), (id, o, e) -> 0));
+        assertTrue(badUtf8Err.toString(StandardCharsets.UTF_8).contains("UTF-8"));
+
+        var nulErr = new ByteArrayOutputStream();
+        assertEquals(Main.EXIT_USAGE, Main.run(
+                new String[] {"plan", "--from-stdin", "--json"},
+                new ByteArrayInputStream("a\0b".getBytes(StandardCharsets.UTF_8)),
+                print(new ByteArrayOutputStream()), print(nulErr), (id, o, e) -> 0));
+        assertTrue(nulErr.toString(StandardCharsets.UTF_8).contains("NUL"));
+
+        for (String badJson : List.of("{bad", "{\"id\":\"unclosed", "{}}", "{\"id\":\"a\\\"}")) {
+            var jsonErr = new ByteArrayOutputStream();
+            assertEquals(Main.EXIT_USAGE, Main.run(
+                    new String[] {"plan", "--from-stdin", "--json"},
+                    new ByteArrayInputStream(badJson.getBytes(StandardCharsets.UTF_8)),
+                    print(new ByteArrayOutputStream()), print(jsonErr), (id, o, e) -> 0));
+            assertTrue(jsonErr.toString(StandardCharsets.UTF_8).contains("JSON"));
+        }
+        assertEquals(List.of("AO-\"1\"\\x"), Main.parsePipeTaskIds("{\"id\":\"AO-\\\"1\\\"\\\\x\"}"));
 
         var jsonOut = new ByteArrayOutputStream();
         int jsonCode = Main.run(new String[] {"plan", "--json", "AO-1", "AO-2"}, print(jsonOut), print(new ByteArrayOutputStream()));

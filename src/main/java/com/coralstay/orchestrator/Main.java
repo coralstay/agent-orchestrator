@@ -20,6 +20,9 @@ package com.coralstay.orchestrator;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,11 +35,11 @@ import java.util.regex.Pattern;
 public final class Main {
 
     static final String VERSION = "agent-orchestrator 1.0.0";
-    static final String USAGE = "usage: orchestrator run <taskId> | plan [--json|--format text|json] [--from-stdin|<taskId>...]";
+    static final String USAGE = "usage: agent-orchestrator run <taskId> | plan [--json|--format text|json] [--from-stdin|<taskId>...]";
     static final int EXIT_USAGE = 2;
     static final int EXIT_SIGPIPE = 141;
     static final int MAX_STDIN_BYTES = 2 * 1024 * 1024;
-    private static final Pattern JSON_ID_PATTERN = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern JSON_ID_PATTERN = Pattern.compile("\"id\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
 
     private Main() {}
 
@@ -89,18 +92,26 @@ public final class Main {
     private static ParseResult parsePlan(String[] args) {
         boolean jsonOutput = false;
         boolean fromStdin = false;
+        boolean endOfOptions = false;
         List<String> taskIds = new ArrayList<>();
         for (int index = 1; index < args.length; index++) {
             String token = args[index];
-            if ("--json".equals(token)) {
+            if (!endOfOptions && "--".equals(token)) {
+                endOfOptions = true;
+            } else if (!endOfOptions && "--json".equals(token)) {
                 jsonOutput = true;
-            } else if ("--from-stdin".equals(token)) {
+            } else if (!endOfOptions && "--from-stdin".equals(token)) {
                 fromStdin = true;
-            } else if ("--format".equals(token)) {
-                if (index + 1 >= args.length) {
-                    return new UsageError("--format 값이 필요합니다 (text | json)");
+            } else if (!endOfOptions && ("--format".equals(token) || token.startsWith("--format="))) {
+                String formatValue;
+                if ("--format".equals(token)) {
+                    if (index + 1 >= args.length) {
+                        return new UsageError("--format 값이 필요합니다 (text | json)");
+                    }
+                    formatValue = args[++index];
+                } else {
+                    formatValue = token.substring("--format=".length());
                 }
-                String formatValue = args[++index];
                 if ("json".equals(formatValue)) {
                     jsonOutput = true;
                 } else if ("text".equals(formatValue)) {
@@ -108,7 +119,7 @@ public final class Main {
                 } else {
                     return new UsageError("지원하지 않는 --format 값: " + formatValue);
                 }
-            } else if (token.startsWith("-")) {
+            } else if (!endOfOptions && token.startsWith("-")) {
                 return new UsageError("알 수 없는 옵션: " + token);
             } else {
                 String cleaned = token.strip();
@@ -124,6 +135,55 @@ public final class Main {
         return new Plan(List.copyOf(taskIds), jsonOutput, fromStdin);
     }
 
+    static String decodeUtf8Strict(byte[] raw) {
+        String decoded;
+        try {
+            decoded = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(raw))
+                    .toString();
+        } catch (CharacterCodingException codingError) {
+            throw new IllegalArgumentException("표준입력이 올바른 UTF-8이 아닙니다", codingError);
+        }
+        if (decoded.indexOf('\0') >= 0) {
+            throw new IllegalArgumentException("표준입력에 NUL 바이트가 포함되어 있습니다");
+        }
+        return decoded;
+    }
+
+    private static boolean hasBalancedJsonBraces(String text) {
+        int depth = 0;
+        boolean inString = false;
+        boolean escaped = false;
+        for (int index = 0; index < text.length(); index++) {
+            char ch = text.charAt(index);
+            if (inString) {
+                if (escaped) {
+                    escaped = false;
+                } else if (ch == '\\') {
+                    escaped = true;
+                } else if (ch == '"') {
+                    inString = false;
+                }
+            } else if (ch == '"') {
+                inString = true;
+            } else if (ch == '{') {
+                depth++;
+            } else if (ch == '}') {
+                depth--;
+                if (depth < 0) {
+                    return false;
+                }
+            }
+        }
+        return !inString && depth == 0;
+    }
+
+    private static String unescapeJsonId(String raw) {
+        return raw.replace("\\\"", "\"").replace("\\\\", "\\");
+    }
+
     /** 파이프 텍스트(일반 줄 · work-order JSON 봉투 · NDJSON)에서 중복 제거된 taskId 목록을 추출한다. */
     static List<String> parsePipeTaskIds(String rawText) {
         String stripped = rawText.strip();
@@ -132,9 +192,12 @@ public final class Main {
         }
         LinkedHashSet<String> collected = new LinkedHashSet<>();
         if (stripped.startsWith("{")) {
+            if (!hasBalancedJsonBraces(stripped)) {
+                throw new IllegalArgumentException("표준입력 JSON 구문이 올바르지 않습니다");
+            }
             Matcher matcher = JSON_ID_PATTERN.matcher(stripped);
             while (matcher.find()) {
-                collected.add(matcher.group(1).strip());
+                collected.add(unescapeJsonId(matcher.group(1)).strip());
             }
             return List.copyOf(collected);
         }
@@ -256,8 +319,11 @@ public final class Main {
                     err.println("표준입력 크기가 상한(2 MiB)을 초과했습니다");
                     return EXIT_USAGE;
                 }
-                String pipeText = new String(raw, StandardCharsets.UTF_8);
+                String pipeText = decodeUtf8Strict(raw);
                 resolved.addAll(parsePipeTaskIds(pipeText));
+            } catch (IllegalArgumentException argError) {
+                err.println(argError.getMessage());
+                return EXIT_USAGE;
             } catch (IOException ioError) {
                 err.println("표준입력 읽기 실패: " + ioError.getMessage());
                 return 1;
@@ -290,7 +356,9 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        int code = run(args, System.in, System.out, System.err, Main::runTask);
+        PrintStream utf8Out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+        PrintStream utf8Err = new PrintStream(System.err, true, StandardCharsets.UTF_8);
+        int code = run(args, System.in, utf8Out, utf8Err, Main::runTask);
         if (code != 0) {
             // System.exit은 돌아오지 않아 그 줄의 커버리지 프로브가 끝내 실행되지 않는다(AO-32). 종료는 별도 스레드에
             // 맡기고 main은 정상 반환한다 — JVM은 그 non-daemon 스레드의 System.exit(code)로 끝난다.
