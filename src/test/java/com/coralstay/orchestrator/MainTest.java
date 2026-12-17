@@ -185,7 +185,7 @@ class MainTest {
 
         assertEquals(List.of(), Main.parsePipeTaskIds("   "));
         assertEquals(List.of("T-1", "T-2"), Main.parsePipeTaskIds("T-1\n\nT-2\nT-1\n"));
-        assertEquals("a\\\"b\\\\c\\nd", Main.escapeJson("a\"b\\c\nd"));
+        assertEquals("a\\\"b\\\\c\\nd\\u0009\\u000d", Main.escapeJson("a\"b\\c\nd\t\r"));
 
         InputStream failingStream = new InputStream() {
             @Override

@@ -147,7 +147,7 @@ public final class Main {
         return List.copyOf(collected);
     }
 
-    /** RFC 8259 JSON 문자열 리터럴용 최소 이스케이프. */
+    /** RFC 8259 §7 JSON 문자열 리터럴 이스케이프(제어문자 포함). */
     static String escapeJson(String value) {
         StringBuilder builder = new StringBuilder(value.length());
         for (int index = 0; index < value.length(); index++) {
@@ -156,6 +156,8 @@ public final class Main {
                 builder.append('\\').append(ch);
             } else if (ch == '\n') {
                 builder.append("\\n");
+            } else if (ch < 0x20) {
+                builder.append(String.format("\\u%04x", (int) ch));
             } else {
                 builder.append(ch);
             }
