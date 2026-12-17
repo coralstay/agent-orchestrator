@@ -202,10 +202,29 @@ public final class Main {
             case Plan plan -> executePlan(plan, in, out, err);
             case Help help -> {
                 out.println(USAGE);
+                out.println();
+                out.println("agent-orchestrator — 격리 git worktree 에이전트 프로세스 실행 및 작업 파이프 계획 수립기");
+                out.println();
+                out.println("Examples:");
+                out.println("  agent-orchestrator plan --json AO-1");
+                out.println("  work-order --dry-run --json . | agent-orchestrator plan --from-stdin --json");
+                out.println();
+                out.println("Commands:");
                 out.println("  run <taskId>   지정한 백로그 태스크에 대한 역할형 에이전트 세션 실행");
                 out.println("  plan           태스크 실행 계획 출력(--json | --format text|json | --from-stdin)");
-                out.println("  -h, --help     이 도움말 출력");
-                out.println("  -V, --version  버전 정보 출력");
+                out.println();
+                out.println("Options:");
+                out.println("  -h, --help          이 도움말을 출력하고 종료");
+                out.println("  -V, --version       도구 이름과 버전(SemVer)을 한 줄로 출력");
+                out.println("  --format text|json  출력 형식 지정 (기본값: text)");
+                out.println("  --json              RFC 8259 JSON 파이프 봉투 출력 (--format json 단축)");
+                out.println("  --from-stdin        표준입력 파이프(줄·JSON·NDJSON)에서 태스크 ID 수신");
+                out.println();
+                out.println("Exit Codes:");
+                out.println("  0  정상 완료  |  1  실행 실패  |  2  사용법·설정 오류  |  3  실행 불가");
+                out.println();
+                out.println("Environment:");
+                out.println("  NO_COLOR   비어 있지 않은 값 설정 시 ANSI 제어문자 출력 금지");
                 yield 0;
             }
             case Version version -> {
