@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-    CLI["CLI 진입점<br/>Main · RunCommand<br/>orchestrator run <taskId>"] --> Card["backlog · card<br/>태스크 카드·토큰 예산 파싱"]
+    CLI["CLI 진입점<br/>Main · RunCommand<br/>orchestrator run {taskId}"] --> Card["backlog · card<br/>태스크 카드·토큰 예산 파싱"]
     Card --> Policy["policy · workspace<br/>할당 정책 · 격리 작업 공간"]
     Policy --> Spawn["spawn · agent<br/>역할형 에이전트 프로세스 스폰·회수"]
     Spawn --> Reg["registry<br/>실행 결과 · 상태 기록"]
