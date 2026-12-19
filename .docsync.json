@@ -1,17 +1,34 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "coralstay/agent-orchestrator",
+  "project_type": "cli_engine",
   "mode": "tool",
+  "documents": {
+    "architecture": "design/3-아키텍처-설계서/01-시스템-구성.md",
+    "cli_contract": "docs/GUIDE.md",
+    "security": "design/1-제안서/02-원칙.md",
+    "docs_index": "design/README.md",
+    "verification": "docs/docsync/VERIFICATION.md",
+    "references": "design/부록-참고-문헌.md"
+  },
+  "not_applicable": {
+    "cicd": "원격 CI/CD 워크플로(.github/workflows)가 아직 없으며 로컬 Gradle check·JaCoCo 100% 게이트와 agile-hooks로 검증함"
+  },
+  "readme_format": {
+    "files": [
+      "README.md",
+      "docs/GUIDE.md"
+    ],
+    "check_summary_card": true,
+    "check_sections": true,
+    "forbid_heading_emoji": true,
+    "check_relative_links": true,
+    "check_tables": true,
+    "max_readme_lines": 220,
+    "min_doc_chars": 40
+  },
   "facts_output": "docs/docsync/facts.v1.json",
   "evidence_output": "docs/docsync/evidence.v1.json",
   "verification_doc": "docs/docsync/VERIFICATION.md",
-  "legacy_dir": "docs/.legacy",
-  "claim_lint": {
-    "files": [
-      "README.md"
-    ],
-    "check_relative_links": true,
-    "check_make_targets": false,
-    "check_format_spec": true
-  }
+  "legacy_dir": "docs/.legacy"
 }
