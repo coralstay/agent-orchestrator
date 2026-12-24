@@ -3,7 +3,7 @@
 - **소개**: [coralstay-software-factory](https://github.com/coralstay/coralstay-software-factory) (Sigkill Foundry) 설계에서 태스크 카드(`backlog.md`)를 읽어 격리 `git worktree`와 역할형 코딩 에이전트(`Implementer` · `Reviewer` · `Verifier` · `Logger`)를 독립 프로세스로 스폰·감시·회수하는 `Java 25` 기반 자바 가상 머신(Java Virtual Machine) 명령줄 오케스트레이터입니다.
 - **실측 · 특징**: 외부 런타임 의존성 `0건`(`Java 25` 가상 스레드·`ProcessHandle`·공정 `Semaphore`), 구현 완료 클래스 `JaCoCo 0.8.16` 줄·분기 커버리지 `100%` 강제 게이트(`@Tag("pending")` 미구현 스텁 분리), `SIGTERM` → `500ms` 유예 → `SIGKILL` 자손 포함 회수 및 `main` 카드 무변경·브랜치 상태 판정.
 - **설치 · CLI**: `./gradlew installDist` (`~/githubs/bin/agent-orchestrator`) · `agent-orchestrator run <taskId>` · `plan [--json|--format text|json] [--from-stdin|<taskId>...]` · [실행 · 명령줄 인터페이스 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md)
-- **설계 · 운영 문서**: [시스템 구성 (`design/3-아키텍처-설계서/01-시스템-구성.md`)](design/3-아키텍처-설계서/01-시스템-구성.md) · [명령줄 인터페이스 계약 · 실행 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [원칙 · 보안 경계 (`design/1-제안서/02-원칙.md`)](design/1-제안서/02-원칙.md) · [전체 설계 문서 색인 (`design/README.md`)](design/README.md)
+- **설계 · 운영 문서**: [시스템 구성 (`design/3-아키텍처-설계서/01-시스템-구성.md`)](design/3-아키텍처-설계서/01-시스템-구성.md) · [명령줄 인터페이스 계약 · 실행 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [원칙 · 보안 경계 (`design/1-제안서/02-원칙.md`)](design/1-제안서/02-원칙.md) · [전체 설계 문서 색인 (`design/README.md`)](design/README.md) · [기술 스택 7종 추적 허브](docs/tech-stack/README.md)
 - **실측 · 근거**: [표준 검증 리포트 (`docs/docsync/VERIFICATION.md`)](docs/docsync/VERIFICATION.md) · [참고 문헌 15편 (`design/부록-참고-문헌.md`)](design/부록-참고-문헌.md)
 
 ---
@@ -84,6 +84,7 @@ agent-orchestrator plan --json <taskId>
 | **전체 설계 문서 색인** | [`design/README.md`](design/README.md) | 스펙 주도 개발(Specification-Driven Development) 5부 설계 문서 및 [`00-문서-정보.md`](design/00-문서-정보.md) 목차 |
 | **표준 검증 리포트** | [`docs/docsync/VERIFICATION.md`](docs/docsync/VERIFICATION.md) | `docsync v2` 기반 사실 원장(`facts.v1.json`) 및 문서일치 검증 요약 |
 | **참고 문헌 15편** | [`design/부록-참고-문헌.md`](design/부록-참고-문헌.md) | `AIOS`·`OpenHands`·`Magentic-One`·`Proof-or-Stop` 등 15편 서지 및 컴포넌트 연결 |
+| **기술 스택 추적 허브** | [`docs/tech-stack/README.md`](docs/tech-stack/README.md) | 7종 기술 스택·공식 문서·표준/오픈소스 추적 지도 |
 
 ---
 
